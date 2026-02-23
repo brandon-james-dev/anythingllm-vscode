@@ -1,0 +1,12 @@
+#cpuInfo {
+    color: var(--vscode-descriptionForeground);
+    margin: 12px 0px;
+    font-size: 12px;
+}
+
+#offlineBanner {
+    padding: 8px;
+    background: #ffcccc;
+    color: #660000;
+    margin-bottom: 1rem;
+}
