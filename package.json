@@ -1,0 +1,90 @@
+{
+  "name": "anythingllm-npu-completions",
+  "displayName": "AnythingLLM NPU Completions",
+  "description": "VS Code autocomplete, edit, and generate powered by AnythingLLM running Qualcomm QNN models on-device.",
+  "version": "0.0.1",
+  "publisher": "Brandon James",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "AnythingLLM",
+      "properties": {
+        "anythingllm.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key for AnythingLLM local server."
+        },
+        "anythingllm.serverUrl": {
+          "type": "string",
+          "default": "http://localhost:3001",
+          "description": "Base URL for AnythingLLM local server."
+        },
+        "anythingllm.workspace": {
+          "type": "string",
+          "default": "default",
+          "description": "Workspace slug to use for completions."
+        },
+        "anythingllm.model": {
+          "type": "string",
+          "default": "",
+          "description": "Selected model ID for AnythingLLM completions."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "anythingllm-sidebar",
+          "title": "AnythingLLM",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "anythingllm-sidebar": [
+        {
+          "id": "anythingllm-settings-view",
+          "name": "Settings",
+          "icon": "resources/icon.svg",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "anythingllm.generate",
+        "title": "AnythingLLM: Generate Text"
+      },
+      {
+        "command": "anythingllm.edit",
+        "title": "AnythingLLM: Edit Selection"
+      },
+      {
+        "command": "anythingllm.refreshStatus",
+        "title": "AnythingLLM: Refresh Status"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/node-fetch": "^2.6.13",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}

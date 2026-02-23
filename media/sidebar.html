@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none';
+                 style-src 'unsafe-inline' ${cspSource};
+                 script-src 'nonce-${nonce}';
+                 img-src ${cspSource};
+                 font-src ${cspSource};" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="${cssUri}" rel="stylesheet" />
+
+  <title>AnythingLLM Settings</title>
+</head>
+
+<body>
+  <h2>AnythingLLM Settings</h2>
+
+  <div id="offlineBanner" class="banner hidden">
+    AnythingLLM is not running.
+  </div>
+
+  <label>API Key</label>
+  <input aria-label="API Key" id="apiKey" type="password" />
+
+  <label>Server URL</label>
+  <input aria-label="Server URL" id="serverUrl" type="text" />
+
+  <label>Workspace</label>
+  <input aria-label="Workspace" id="workspace" type="text" />
+
+  <label>Model</label>
+  <select aria-label="Model Selection" id="modelSelect">
+    <option value="">Loading...</option>
+  </select>
+
+  <button id="saveBtn">Save</button>
+  <button id="generateBtn">Generate</button>
+  <button id="editBtn">Edit Selection</button>
+
+  <script nonce="${nonce}" src="${jsUri}"></script>
+</body>
+</html>
