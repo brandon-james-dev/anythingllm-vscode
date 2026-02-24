@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { getSidebarHtml } from "./sidebarHtml";
 import { getCpuInfo, getGpuInfo, getLastPathSegment } from "./utils";
 import { AnythingLLMClient } from "./anythingllm-client";
+import { WorkspaceCreateDto } from "./anythingllm-client/types";
 
 export class SidebarProvider implements vscode.WebviewViewProvider {
   constructor(private readonly extensionUri: vscode.Uri) {}
@@ -28,33 +29,43 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
     webview.onDidReceiveMessage(async (msg) => {
       if (msg.type === "ready") {
         const apiKey = config.get<string>("apiKey") || "";
-        const serverUrl = config.get<string>("serverUrl") || "";
-        const workspace = config.get<string>("workspace") || "default";
-        const currentWorkspace = config.get<string>("workspace") || "";
+        const serverUrl = config.get<string>("serverUrl") || "http://localhost:3001";
 
         webview.postMessage({
           type: "init",
           apiKey,
-          serverUrl,
-          workspace
+          serverUrl
         });
+      }
 
-        let online = false;
-
+      if (msg.type === "workspacesReady") {
         try {
-          online = await client.isOnline();
-          webview.postMessage({ type: "onlineStatus", online })
+          const currentWorkspace = config.get<string>("workspace") || "anythingllm-vscode";
+          const workspaces = await client.workspaces.list();
+          
+          webview.postMessage({
+            type: "workspaces",
+            workspaces,
+            currentWorkspace
+          })
         } catch (error) {
           console.error(error);
         }
+      }
 
-        const workspaces = online ? await client.workspaces.list() : [];
-        
-        webview.postMessage({
-          type: "workspaces",
-          workspaces,
-          currentWorkspace
-        });
+      if (msg.type === "createWorkspace") {
+        try {
+          const workspace = config.get<string>("workspace") || "anythingllm-vscode";
+          let newWorkspaceDto: WorkspaceCreateDto = {
+            name: workspace,
+            ...msg.createWorkspaceEventArgs
+          };
+          const newWorkspace = await client.workspaces.create(newWorkspaceDto)
+          
+          console.info('Created a new workspace', newWorkspace)
+        } catch (error) {
+          console.debug(error);
+        }
       }
 
       if (msg.type === "hardwareInfoReady") {
@@ -88,14 +99,6 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
           webview.postMessage({ type: "onlineStatus", online })
         } catch (error) {
           console.error(error);
-        }
-      }
-
-      if (msg.type === "createWorkspace") {
-        try {
-          await client.workspaces.create(msg.createWorkspaceEventArgs)
-        } catch (error) {
-          console.debug(error);
         }
       }
 

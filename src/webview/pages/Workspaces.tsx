@@ -1,44 +1,52 @@
+import { useEffect, useState } from "react";
 import { WorkspaceCreateDto, WorkspaceInfo } from "../../anythingllm-client/types";
 import OnlineStatusBanner from "../components/OnlineStatusBanner";
 
-interface WorkspacesProps {
-  vscode: any;
-  workspaces: WorkspaceInfo[];
-  currentWorkspace: WorkspaceInfo | undefined;
-  setCurrentWorkspace: (v: WorkspaceInfo) => void;
-}
+export default function Workspaces({ vscode }: { vscode: any }) {
+  const [workspaces, setWorkspaces] = useState<WorkspaceInfo[]>([]);
+  const [currentWorkspace, setCurrentWorkspace] = useState<WorkspaceInfo>();
 
-export default function Workspaces({ vscode, workspaces, currentWorkspace, setCurrentWorkspace }: WorkspacesProps) {
-  if (workspaces.filter(w => w.slug.indexOf("anythingllm-vscode") != -1).length == 0) {
-    console.info('The anythingllm-vscode workspace is not available. creating it');
-    
-    vscode.postMessage({
-      type: "createWorkspace",
-      createWorkspaceEventArgs: {
-        name: "anythingllm-vscode",
-        chatMode: "chat",
-        openAiPrompt: "You are an AI coding assistant.",
-        queryRefusalResponse: "",
-        similarityThreshold: 0.7,
-        openAiTemp: 0.7,
-        openAiHistory: 20,
-        topN: 4
-      } as WorkspaceCreateDto
+  useEffect(() => {
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+
+      if (msg.type === "workspaces") {
+        const msgWorkspaces = msg.workspaces as WorkspaceInfo[];
+        const msgCurrentWorkspace = msgWorkspaces.find(s => s.name == msg.currentWorkspace);
+
+        setWorkspaces(msgWorkspaces || []);
+        setCurrentWorkspace(msgCurrentWorkspace);
+
+        const workspaceNames = msgWorkspaces.map(s => s.name);
+        const workspaceWasCreated = workspaceNames.includes(msgCurrentWorkspace?.name || "anythingllm-vscode");
+
+        if (!workspaceWasCreated) {
+          console.info('The anythingllm-vscode workspace is not available. creating it.');
+          
+          vscode.postMessage({
+            type: "createWorkspace",
+            createWorkspaceEventArgs: {
+              chatMode: "chat",
+              openAiPrompt: "You are an AI coding assistant.",
+              queryRefusalResponse: "",
+              similarityThreshold: 0.7,
+              openAiTemp: 0.7,
+              openAiHistory: 20,
+              topN: 4
+            } as WorkspaceCreateDto
+          });
+        }
+      }
+
+      if (msg.type === "model") {
+        const model = msg.body;
+        console.info(model);
+      }
     });
-  }
 
-  window.addEventListener("message", (event) => {
-    const msg = event.data;
-
-    if (msg.type === "model") {
-      const model = msg.body;
-      console.info(model);
-    }
-  });
-
-  vscode.postMessage({
-    type: "getModel"
-  });
+    vscode.postMessage({ type: "workspacesReady" });
+    vscode.postMessage({ type: "getModel" });
+  }, [])
 
   return (
     <div className="page">
