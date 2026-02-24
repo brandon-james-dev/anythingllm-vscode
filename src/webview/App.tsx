@@ -1,22 +1,12 @@
 import { useEffect, useState } from "react";
-import CpuInfo from "./components/CpuInfo";
-import OfflineBanner from "./components/OfflineBanner";
-import TextInput from "./components/TextInput";
-import ModelSelect from "./components/ModelSelect";
-import ActionButtons from "./components/ActionButtons";
+import { HashRouter, Routes, Route, NavLink } from "react-router-dom";
+import { Workspaces, About } from "./pages";
+import { AnythingLLMWorkspace } from "../anythingllm-client/api";
 
-interface Props {
-  vscode: any;
-}
-
-export default function App({ vscode }: Props) {
+export default function App({ vscode }: { vscode: any }) {
   const [apiKey, setApiKey] = useState("");
-  const [serverUrl, setServerUrl] = useState("");
-  const [workspace, setWorkspace] = useState("");
-  const [models, setModels] = useState<any[]>([]);
-  const [currentModel, setCurrentModel] = useState("");
-  const [cpu, setCpu] = useState("Loading…");
-  const [online, setOnline] = useState(true);
+  const [workspaces, setWorkspaces] = useState<AnythingLLMWorkspace[]>([]);
+  const [currentWorkspace, setCurrentWorkspace] = useState<AnythingLLMWorkspace>();
 
   useEffect(() => {
     window.addEventListener("message", (event) => {
@@ -24,59 +14,47 @@ export default function App({ vscode }: Props) {
 
       if (msg.type === "init") {
         setApiKey(msg.apiKey || "");
-        setServerUrl(msg.serverUrl || "");
-        setWorkspace(msg.workspace || "");
       }
 
-      if (msg.type === "models") {
-        setModels(msg.models || []);
-        setCurrentModel(msg.currentModel || "");
-      }
-
-      if (msg.type === "onlineStatus") {
-        setOnline(msg.online);
-      }
-
-      if (msg.type === "cpuInfo") {
-        setCpu(msg.cpu);
+      if (msg.type === "workspaces") {
+        setWorkspaces(msg.workspaces || []);
+        setCurrentWorkspace(msg.currentWorkspace);
       }
     });
 
     vscode.postMessage({ type: "ready" });
   }, []);
 
-  const save = () => {
-    vscode.postMessage({
-      type: "save",
-      apiKey,
-      serverUrl,
-      workspace,
-      model: currentModel
-    });
-  };
-
   return (
-    <div style={{ padding: "1rem", fontFamily: "sans-serif" }}>
-      <h2>AnythingLLM Settings</h2>
+    <>
+      <h2>AnythingLLM Coder</h2>
+      <HashRouter>
+        <nav className="nav">
+          <NavLink
+            to="/"
+            aria-label="Go to workspaces"
+            className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+          >
+            Workspaces
+          </NavLink>
 
-      <CpuInfo cpu={cpu} />
-      <OfflineBanner online={online} />
-
-      <TextInput label="API Key" type="password" value={apiKey} onChange={setApiKey} />
-      <TextInput label="Server URL" value={serverUrl} onChange={setServerUrl} />
-      <TextInput label="Workspace" value={workspace} onChange={setWorkspace} />
-
-      <ModelSelect
-        models={models}
-        value={currentModel}
-        onChange={setCurrentModel}
-      />
-
-      <ActionButtons
-        onSave={save}
-        onGenerate={() => vscode.postMessage({ type: "generate" })}
-        onEdit={() => vscode.postMessage({ type: "edit" })}
-      />
-    </div>
+          <NavLink
+            to="/about"
+            aria-label="Go to about"
+            className={({ isActive }) => "nav-link" + (isActive ? " active" : "")}
+          >
+            About
+          </NavLink>
+        </nav>
+        <Routes>
+          <Route path="/" element={<Workspaces vscode={vscode}
+                                               workspaces={workspaces}
+                                               currentWorkspace={currentWorkspace}
+                                               setCurrentWorkspace={setCurrentWorkspace}
+                                               key={apiKey} />} />
+          <Route path="/about" element={<About vscode={vscode} />} />
+        </Routes>
+      </HashRouter>
+    </>
   );
 }

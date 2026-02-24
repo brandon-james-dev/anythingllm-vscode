@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { AnythingLLMClient } from "./api";
+import { AnythingLLMClient } from "./anythingllm-client/api";
 import { SidebarProvider } from "./sidebarView";
 import { debounce } from "./utils";
 

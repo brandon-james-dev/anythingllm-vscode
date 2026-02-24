@@ -2,7 +2,6 @@ import * as vscode from "vscode";
 import fetch from 'node-fetch';
 import { ReadStream } from "fs";
 
-
 interface AnythingLLMConfig {
     apiKey: string;
     serverUrl: string;
@@ -10,12 +9,12 @@ interface AnythingLLMConfig {
     model: string;
 }
 
-export interface AnythingLLMModelResponse {
+export interface AnythingLLMWorkspaceResponse {
     object: string;
-    data: AnythingLLMModel[];
+    data: AnythingLLMWorkspace[];
 }
 
-export interface AnythingLLMModel {
+export interface AnythingLLMWorkspace {
     id: string;
     object?: string;
     created: number;
@@ -112,7 +111,7 @@ export class AnythingLLMClient {
 
         try {
             const res = await fetch(
-                `${serverUrl}/api/v1/openai/chat/completions?stream=true`,
+                `${serverUrl}/api/v1/workspace/${model}/stream-chat`,
                 {
                     method: "POST",
                     headers: {
@@ -121,7 +120,8 @@ export class AnythingLLMClient {
                     },
                     body: JSON.stringify({
                         model: model || undefined,
-                        messages: [{ role: "user", content: prompt }],
+                        message: prompt,
+                        mode: "chat",
                         stream: true
                     }),
                     signal
@@ -166,7 +166,7 @@ export class AnythingLLMClient {
         }
     }
 
-    async listModels(): Promise<AnythingLLMModel[]> {
+    async listWorkspaces(): Promise<AnythingLLMWorkspace[]> {
         try {
             const { apiKey, serverUrl } = this.config;
 
@@ -181,7 +181,7 @@ export class AnythingLLMClient {
 
             if (!res.ok) return [];
 
-            const response = (await res.json()) as AnythingLLMModelResponse;
+            const response = (await res.json()) as AnythingLLMWorkspaceResponse;
             return Array.isArray(response.data) ? response.data : [];
         } catch {
             return [];

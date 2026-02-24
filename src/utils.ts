@@ -1,3 +1,6 @@
+import { execSync } from "child_process";
+import * as os from "os";
+
 function debounce<T extends (...args: any[]) => any>(
     fn: T,
     delay: number
@@ -24,4 +27,41 @@ function getNonce(): string {
     return text;
 }
 
-export { debounce, getNonce };
+function getCpuInfo(): string {
+  return os.cpus().at(0)?.model || "Unknown CPU";
+}
+
+function getGpuInfo(): string[] {
+  const platform = os.platform();
+
+  try {
+    if (platform === "win32") {
+      const output = execSync(
+        "powershell -Command \"Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name\"",
+        { encoding: "utf8" }
+      );
+      const gpus = [output.trim()];
+      return gpus;
+    }
+
+    if (platform === "darwin") {
+      const output = execSync("system_profiler SPDisplaysDataType", { encoding: "utf8" });
+      return output
+        .split("\n")
+        .map(line => line.trim())
+        .filter(line => line.startsWith("Chipset Model:"))
+        .map(line => line.replace("Chipset Model: ", ""));
+    }
+
+    if (platform === "linux") {
+      const output = execSync("lspci | grep -i 'vga\\|3d\\|display'", { encoding: "utf8" });
+      return output.split("\n").map(l => l.trim()).filter(Boolean);
+    }
+  } catch (e) {
+    return [];
+  }
+
+  return [];
+}
+
+export { debounce, getNonce, getCpuInfo, getGpuInfo };
