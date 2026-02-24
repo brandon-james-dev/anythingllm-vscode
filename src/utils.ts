@@ -64,4 +64,20 @@ function getGpuInfo(): string[] {
   return [];
 }
 
-export { debounce, getNonce, getCpuInfo, getGpuInfo };
+function getLastPathSegment(path: string): string {
+  if (!path) return "";
+
+  // Normalize Windows backslashes to forward slashes
+  const normalized = path.replace(/\\/g, "/");
+
+  // Remove trailing slash if present
+  const trimmed = normalized.endsWith("/")
+    ? normalized.slice(0, -1)
+    : normalized;
+
+  // Split and return last segment
+  const parts = trimmed.split("/");
+  return parts[parts.length - 1];
+}
+
+export { debounce, getNonce, getCpuInfo, getGpuInfo, getLastPathSegment };

@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
-import { AnythingLLMClient } from "./anythingllm-client/api";
 import { getSidebarHtml } from "./sidebarHtml";
-import { getCpuInfo, getGpuInfo } from "./utils";
+import { getCpuInfo, getGpuInfo, getLastPathSegment } from "./utils";
+import { AnythingLLMClient } from "./anythingllm-client";
 
 export class SidebarProvider implements vscode.WebviewViewProvider {
   constructor(private readonly extensionUri: vscode.Uri) {}
@@ -39,10 +39,16 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
           workspace
         });
 
-        const online = await client.isOnline();
-        webview.postMessage({ type: "onlineStatus", online });
+        let online = false;
 
-        const workspaces = online ? await client.listWorkspaces() : [];
+        try {
+          online = await client.isOnline();
+          webview.postMessage({ type: "onlineStatus", online })
+        } catch (error) {
+          console.error(error);
+        }
+
+        const workspaces = online ? await client.workspaces.list() : [];
         
         webview.postMessage({
           type: "workspaces",
@@ -62,9 +68,35 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         })
       }
 
+      if (msg.type === "getModel") {
+        let model: string;
+        try {
+          const settings = (await client.system.getSettings()).settings;
+          const embeddingEngine = settings["DefaultEmbeddingEngine"];
+          const llmProvider = settings["LLMProvider"];
+          const llmModel = getLastPathSegment(settings["LLMModel"]);
+
+          model = `(${embeddingEngine}) ${llmProvider }: ${llmModel}`;
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
       if (msg.type === "pollAnythingLlmOnline") {
-        const online = await client.isOnline();
-        webview.postMessage({ type: "onlineStatus", online })
+        try {
+          const online = await client.isOnline();
+          webview.postMessage({ type: "onlineStatus", online })
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      if (msg.type === "createWorkspace") {
+        try {
+          await client.workspaces.create(msg.createWorkspaceEventArgs)
+        } catch (error) {
+          console.debug(error);
+        }
       }
 
       if (msg.type === "save") {
@@ -72,15 +104,6 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         await config.update("serverUrl", msg.serverUrl, true);
         await config.update("workspace", msg.workspace, true);
         await config.update("model", msg.model, true);
-        vscode.commands.executeCommand("anythingllm.refreshStatus");
-      }
-
-      if (msg.type === "generate") {
-        vscode.commands.executeCommand("anythingllm.generate");
-      }
-
-      if (msg.type === "edit") {
-        vscode.commands.executeCommand("anythingllm.edit");
       }
     });
   }

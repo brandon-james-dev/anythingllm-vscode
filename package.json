@@ -30,13 +30,8 @@
         },
         "anythingllm.workspace": {
           "type": "string",
-          "default": "default",
+          "default": "anythingllm-vscode",
           "description": "Workspace slug to use for completions."
-        },
-        "anythingllm.model": {
-          "type": "string",
-          "default": "",
-          "description": "Selected model ID for AnythingLLM completions."
         }
       }
     },
@@ -59,20 +54,7 @@
         }
       ]
     },
-    "commands": [
-      {
-        "command": "anythingllm.generate",
-        "title": "AnythingLLM: Generate Text"
-      },
-      {
-        "command": "anythingllm.edit",
-        "title": "AnythingLLM: Edit Selection"
-      },
-      {
-        "command": "anythingllm.refreshStatus",
-        "title": "AnythingLLM: Refresh Status"
-      }
-    ]
+    "commands": []
   },
   "scripts": {
     "compile": "webpack --mode production",

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { HashRouter, Routes, Route, NavLink } from "react-router-dom";
 import { Workspaces, About } from "./pages";
-import { AnythingLLMWorkspace } from "../anythingllm-client/api";
+import { WorkspaceInfo } from "../anythingllm-client/types";
 
 export default function App({ vscode }: { vscode: any }) {
   const [apiKey, setApiKey] = useState("");
-  const [workspaces, setWorkspaces] = useState<AnythingLLMWorkspace[]>([]);
-  const [currentWorkspace, setCurrentWorkspace] = useState<AnythingLLMWorkspace>();
+  const [workspaces, setWorkspaces] = useState<WorkspaceInfo[]>([]);
+  const [currentWorkspace, setCurrentWorkspace] = useState<WorkspaceInfo>();
 
   useEffect(() => {
     window.addEventListener("message", (event) => {
