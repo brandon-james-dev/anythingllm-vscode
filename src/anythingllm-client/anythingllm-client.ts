@@ -4,7 +4,6 @@ import {
   LLMMessage,
   WorkspaceInfo,
   WorkspacesListResponse,
-  WorkspaceChatResponse,
   WorkspaceStreamChunk,
   OpenAIChatCompletionRequest,
   OpenAIChatCompletionResponse,

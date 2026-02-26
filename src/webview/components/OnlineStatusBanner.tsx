@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useVSCode } from "../vscodeContext";
 
-export default function OnlineStatusBanner({ vscode }: { vscode: any }) {
+export default function OnlineStatusBanner() {
   const [online, setOnline] = useState(true);
+  const vscode = useVSCode();
 
   vscode.postMessage({ type: "pollAnythingLlmOnline" });
   useEffect(() => {

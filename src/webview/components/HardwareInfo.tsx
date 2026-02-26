@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useVSCode } from "../vscodeContext";
 
-export default function HardwareInfo({ vscode }: { vscode: any }) {
+export default function HardwareInfo() {
   const [cpuInfo, setCpuInfo] = useState<string>();
   const [gpuInfo, setGpuInfo] = useState<string[]>([]);
+  const vscode = useVSCode();
 
   window.addEventListener("message", (event) => {
     const msg = event.data;

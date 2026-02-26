@@ -1,7 +1,9 @@
-import HardwareInfo from "../components/HardwareInfo";
+import { HardwareInfo } from "../components";
+import { useVSCode } from "../vscodeContext";
 
-export default function About({ vscode }: { vscode: any }) {
-  
+export default function About() {
+  const vscode = useVSCode();
+
   return (
     <div className="page">
       <h2>About AnythingLLM Coder</h2>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { WorkspaceCreateDto, WorkspaceInfo } from "../../anythingllm-client/types";
-import OnlineStatusBanner from "../components/OnlineStatusBanner";
+import { OnlineStatusBanner } from "../components";
+import { useVSCode } from "../vscodeContext";
 
-export default function Workspaces({ vscode }: { vscode: any }) {
+export default function Workspaces() {
   const [workspaces, setWorkspaces] = useState<WorkspaceInfo[]>([]);
   const [currentWorkspace, setCurrentWorkspace] = useState<WorkspaceInfo>();
+  const vscode = useVSCode();
 
   useEffect(() => {
     window.addEventListener("message", (event) => {
@@ -50,7 +52,7 @@ export default function Workspaces({ vscode }: { vscode: any }) {
 
   return (
     <div className="page">
-      <OnlineStatusBanner vscode={vscode} />
+      <OnlineStatusBanner />
       
       {workspaces.length === 0 && (
         <div aria-label="No workspaces available message">
