@@ -1,24 +1,17 @@
-import { useEffect, useState } from "react";
-import { useVSCode } from "../vscodeContext";
+import { useEffect, useRef, useState } from "react";
+import { systemClient } from "../vscode-client";
 
 export default function OnlineStatusBanner() {
   const [online, setOnline] = useState(true);
-  const vscode = useVSCode();
+  const hasRun = useRef(false);
 
-  vscode.postMessage({ type: "pollAnythingLlmOnline" });
   useEffect(() => {
-    window.addEventListener("message", (event) => {
-      const msg = event.data;
-
-      if (msg.type === "onlineStatus") {
-        setOnline(msg.online);
-      }
-    });
-  
+    if (hasRun.current) return;
     setInterval(() => {
-      vscode.postMessage({ type: "pollAnythingLlmOnline" });
+      systemClient.isOnline().then(setOnline);
     }, 1000);
-  }, [vscode]);
+    hasRun.current = true;
+  }, []);
 
   if (online) return null;
   return (

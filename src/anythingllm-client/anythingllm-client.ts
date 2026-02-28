@@ -1,4 +1,3 @@
-import * as vscode from "vscode";
 import fetch, { Headers } from "node-fetch";
 import {
   LLMMessage,
@@ -15,20 +14,29 @@ import {
   SettingsResponse,
   WorkspaceCreateDto
 } from "./types";
-import { ReadStream } from "fs";
 
-export class AnythingLLMClient {
-  private get config() {
-    return vscode.workspace.getConfiguration("anythingllm");
+interface AnythingLLMClientConfig {
+  serverUrl: string;
+  apiKey: string;
+}
+
+class AnythingLLMClient {
+  private _config: AnythingLLMClientConfig | undefined;
+
+  public get config(): AnythingLLMClientConfig | undefined {
+    return this._config;
+  }
+  public set config(v: AnythingLLMClientConfig) {
+    this._config = v;
   }
 
   private get baseUrl(): string {
-    const url = this.config.get<string>("serverUrl") || "http://localhost:3001";
+    const url = this.config?.serverUrl || "http://localhost:3001";
     return url.endsWith("/api") ? url : `${url}/api`;
   }
 
   private get apiKey(): string {
-    return this.config.get<string>("apiKey") || "";
+    return this.config?.apiKey || "";
   }
 
   private headers(): Headers {
@@ -36,6 +44,21 @@ export class AnythingLLMClient {
     h.set("Content-Type", "application/json");
     if (this.apiKey) h.set("Authorization", `Bearer ${this.apiKey}`);
     return h;
+  }
+
+  constructor(apiKey?: string | undefined, serverUrl?: string | undefined) {
+    if (apiKey != undefined) {
+      this.config = {
+        ...this.config,
+        apiKey
+      } as AnythingLLMClientConfig;
+    }
+    if (serverUrl != undefined) {
+      this.config = {
+        ...this.config,
+        serverUrl
+      } as AnythingLLMClientConfig;
+    }
   }
 
   private async get<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -204,18 +227,19 @@ export class AnythingLLMClient {
       signal
     });
 
-    const reader = new ReadStream(res.body);
-    const decoder = new TextDecoder();
+    const reader = res.body;
 
     if (!reader) return;
 
     while (true) {
       if (signal?.aborted) return;
 
-      const { done, value } = await reader.read();
-      if (done) break;
+      let text = "";
 
-      const text = decoder.decode(value, { stream: true });
+      for await (const chunk of res.body) {
+        text += chunk.toString("utf8");
+      }
+
       yield JSON.parse(text) as WorkspaceStreamChunk;
     }
   }
@@ -245,3 +269,5 @@ export class AnythingLLMClient {
     return this.get("/v1/documents");
   }
 }
+
+export { AnythingLLMClientConfig, AnythingLLMClient };

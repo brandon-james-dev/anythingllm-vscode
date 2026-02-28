@@ -1,19 +1,14 @@
-import { useEffect } from "react";
 import { HashRouter, Routes, Route, NavLink } from "react-router-dom";
 import { Workspaces, About } from "./pages";
 import { Webview } from "vscode";
 import { VSCodeContext } from "./vscodeContext";
+import { harwareInfoClient, settingsClient, systemClient, workspaceClient } from "./vscode-client";
 
 export default function App({ vscode }: { vscode: Webview }) {
-  useEffect(() => {
-    window.addEventListener("message", (event) => {
-      const msg = event.data;
-
-      if (msg.type === "init") {}
-    });
-
-    vscode.postMessage({ type: "ready" });
-  }, []);
+  workspaceClient.setVSCode(vscode)
+  settingsClient.setVSCode(vscode)
+  harwareInfoClient.setVSCode(vscode);
+  systemClient.setVSCode(vscode);
 
   return (
     <>

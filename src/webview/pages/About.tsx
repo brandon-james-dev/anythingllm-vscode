@@ -1,9 +1,6 @@
 import { HardwareInfo } from "../components";
-import { useVSCode } from "../vscodeContext";
 
 export default function About() {
-  const vscode = useVSCode();
-
   return (
     <div className="page">
       <h2>About AnythingLLM Coder</h2>
@@ -32,7 +29,7 @@ export default function About() {
       <p aria-label="Extension version information">v0.0.1</p>
       
       <h3>Hardware Information</h3>
-      <HardwareInfo vscode={vscode} />
+      <HardwareInfo />
     </div>
   );
 }

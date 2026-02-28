@@ -1,29 +1,27 @@
-import { useState } from "react";
-import { useVSCode } from "../vscodeContext";
+import { useEffect, useState } from "react";
+import { harwareInfoClient } from "../vscode-client";
 
 export default function HardwareInfo() {
   const [cpuInfo, setCpuInfo] = useState<string>();
   const [gpuInfo, setGpuInfo] = useState<string[]>([]);
-  const vscode = useVSCode();
 
-  window.addEventListener("message", (event) => {
-    const msg = event.data;
-
-    if (msg.type === "cpuInfo") {
-      setCpuInfo(msg.cpuInfo || []);
-    }
-
-    if (msg.type === "gpuInfo") {
-      setGpuInfo(msg.gpuInfo || []);
-    }
-  });
-
-  vscode.postMessage({ type: "hardwareInfoReady" });
+  useEffect(() => {
+    harwareInfoClient.getHardwareInfo()
+                     .then(hwInfo => {
+                        const { cpuInfo, gpuInfo } = hwInfo;
+                        setCpuInfo(cpuInfo);
+                        setGpuInfo(gpuInfo);
+                     })
+  }, [])
 
   return (
     <>
-      <label>Your CPU</label>
-      <div id="cpuInfo">{cpuInfo}</div>
+      {cpuInfo && (
+        <>
+          <label>Your CPU</label>
+          <div id="cpuInfo">{cpuInfo}</div>
+        </>
+      )}
       {gpuInfo.length > 0 && (
         <>
           <label>Your GPU(s)</label>
