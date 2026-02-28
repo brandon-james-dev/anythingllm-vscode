@@ -1,5 +1,7 @@
-import { execSync } from "child_process";
+import * as vscode from "vscode";
 import * as os from "os";
+import { execSync } from "child_process";
+import { AnythingLLMClient } from "./anythingllm-client";
 
 function debounce<T extends (...args: any[]) => any>(
     fn: T,
@@ -80,4 +82,12 @@ function getLastPathSegment(path: string): string {
   return parts[parts.length - 1];
 }
 
-export { debounce, getNonce, getCpuInfo, getGpuInfo, getLastPathSegment };
+function getAnythingLLMClient(): AnythingLLMClient {
+    const config = vscode.workspace.getConfiguration("anythingllm");
+    const apiKey = config.get<string>("apiKey") || "";
+    const serverUrl = config.get<string>("serverUrl") || "http://localhost:3001";
+    const client = new AnythingLLMClient(apiKey, serverUrl);
+    return client;
+}
+
+export { debounce, getNonce, getCpuInfo, getGpuInfo, getLastPathSegment, getAnythingLLMClient };

@@ -1,12 +1,8 @@
-import * as vscode from "vscode";
+import { getAnythingLLMClient } from "../../utils";
 import { HostRouter } from "./hostRouter";
-import { AnythingLLMClient } from "../../anythingllm-client";
 
 export function registerSystemHost(router: HostRouter) {
-    const config = vscode.workspace.getConfiguration("anythingllm");
-    const apiKey = config.get<string>("apiKey") || "";
-    const serverUrl = config.get<string>("serverUrl") || "http://localhost:3001";
-    const client = new AnythingLLMClient(apiKey, serverUrl);
+    const client = getAnythingLLMClient();
 
     router.register("getOnlineStatus", async (msg, webview) => {
         const isOnline = await client.isOnline();

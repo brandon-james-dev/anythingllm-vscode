@@ -1,12 +1,9 @@
 import * as vscode from "vscode";
 import { HostRouter } from "./hostRouter";
-import { AnythingLLMClient } from "../../anythingllm-client";
+import { getAnythingLLMClient } from "../../utils";
 
 export function registerWorkspaceHost(router: HostRouter) {
-    const config = vscode.workspace.getConfiguration("anythingllm");
-    const apiKey = config.get<string>("apiKey") || "";
-    const serverUrl = config.get<string>("serverUrl") || "http://localhost:3001";
-    const client = new AnythingLLMClient(apiKey, serverUrl);
+    const client = getAnythingLLMClient();
 
     router.register("listWorkspaces", async (msg, webview) => {
         const workspaces = await client.workspaces.list();
